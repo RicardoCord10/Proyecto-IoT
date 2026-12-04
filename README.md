@@ -2,71 +2,50 @@
 
 ## 1. Descripción del proyecto
 
-Smart Water es un sistema IoT diseñado para monitorear el nivel de agua de un contenedor mediante un sensor ultrasónico HC-SR04 y una placa ESP8266. Las mediciones se envían a una API REST desarrollada con Node.js y Express, que las almacena en una base de datos Supabase.
+Smart Water es un sistema IoT especializado para monitorear el nivel de agua de un contenedor por medio del uso de un sensor ultrasónico HC-SR04 y un microcontrolador ESP8266. Los datos son enviados a una base de datos en Supabase a traves de una API REST desarrollada con Node.js y Express.
 
-El sistema permite visualizar el nivel de agua, su porcentaje, el estado del contenedor y las alertas por posibles fugas mediante un dashboard web.
+El sistema permite conocer el estado del nivel de agua, el porcentaje de llenado y posibles alertas por fugas utilizando un dashboard web.
 
 ## 2. Requisitos
 
-Antes de ejecutar el proyecto, se necesita:
+Lo que se requiere para ejecutar el codigo es: 
 
 - Node.js y npm.
 - Arduino IDE.
 - Placa ESP8266 NodeMCU.
 - Sensor ultrasónico HC-SR04.
 - LEDs indicadores y resistencias.
-- Conexión Wi-Fi compartida entre el ESP8266 y el equipo que ejecuta la API.
-- Cuenta y proyecto configurado en Supabase.
+- Conexión a internet en el microcontrolador y el dispositivo donde se ejecuta la API y el codigo en arduino.
+- Base de datos en supabase.
 - Navegador web para visualizar el dashboard.
 
 ## 3. Estructura del proyecto
 
 ```text
-Smart-Water/
-│
-├── Arduino/
-│   └── Smart_Water.ino
-│
-├── API/
-│   ├── server.js
-│   ├── package.json
-│   └── .env
-│
-├── Dashboard/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
-├── Database/
-│   ├── 01_crear_tabla.sql
-│   ├── 02_consultas.sql
-│   └── 03_datos_prueba.sql
-│
-└── README.md
+Microcontrolador -> Sensor ultrasonico -> API -> Supabase -> Dashboard
+
 ```
 
-*Los nombres de archivos pueden variar de acuerdo con la organización final del repositorio.*
+## 4. Creacion de la base de datos
 
-## 4. Configuración de la base de datos
+1. Hacer un proyecto en Supabase.
+2. Abrir el SQL editor.
+3. Ejecutar el script `Creacion de tabla.sql`.
+4. Revisar que se haya creado la tabla `public.mediciones_agua`.
+5. Verificar que las columnas de la tabla sean iguales a las que hay en la API.
 
-1. Crear un proyecto en Supabase.
-2. Abrir el apartado SQL Editor.
-3. Ejecutar el script `01_crear_tabla.sql`.
-4. Verificar que se haya creado la tabla `public.mediciones_agua`.
-5. Comprobar que sus columnas correspondan con las utilizadas por la API.
+La tabla almacena el id del dispositivo, distancia medida, nivel de agua, porcentaje, velocidad de cambio, estado, posible fuga y fecha de medición.
 
-La tabla almacena el identificador del dispositivo, distancia medida, nivel de agua, porcentaje, velocidad de cambio, estado, posible fuga y fecha de medición.
-
-## 5. Configuración y ejecución de la API REST
+## 5. Creacion de la API de la API REST
 
 1. Abrir una terminal dentro de la carpeta `API`.
-2. Instalar las dependencias:
+2. Instalar los paquetes:
 
 ```bash
 npm install
 ```
 
-3. Configurar el archivo `.env` con las credenciales correspondientes:
+3. Configurar el archivo `.env` con los datos correspondientes:
 
 ```env
 SUPABASE_URL=URL_DEL_PROYECTO
@@ -91,17 +70,17 @@ Los principales servicios REST son:
 
 | Método | Endpoint | Función |
 |---|---|---|
-| POST | `/api/readings` | Recibir y almacenar mediciones del ESP8266. |
+| POST | `/api/readings` | recibe y guarda las mediciones del microcontrolador. |
 | GET | `/api/readings?limit=5` | Consultar las últimas cinco mediciones. |
 
 ## 6. Configuración y ejecución del Arduino
 
-1. Abrir `Smart_Water.ino` desde Arduino IDE.
-2. Instalar las bibliotecas necesarias:
+1. Abrir `programa_principal.ino` desde Arduino IDE.
+2. Instalar las siguientes bibliotecas:
    - ESP8266WiFi.
    - ESP8266HTTPClient.
    - ArduinoJson.
-3. Configurar el nombre y contraseña de la red Wi-Fi.
+3. Colocar el nombre y contraseña de la red Wi-Fi.
 4. Configurar la dirección IP del equipo donde se ejecuta la API y el puerto 3000.
 5. Introducir el mismo `DEVICE_TOKEN` configurado en el archivo `.env`.
 6. Conectar el ESP8266 al circuito con el sensor ultrasónico y los LEDs indicadores.
@@ -110,18 +89,9 @@ Los principales servicios REST son:
 
 El dispositivo realiza lecturas del nivel de agua y envía las mediciones a la API REST cada 30 segundos.
 
-## 7. Ejecución del dashboard
+## 8. Verificacion antes de ejecucion
 
-1. Abrir la carpeta `Dashboard`.
-2. Ejecutar el archivo `index.html` en un navegador o mediante un servidor local.
-3. Verificar que la dirección de la API configurada en el dashboard corresponda con la dirección IP del equipo que ejecuta el servidor.
-4. Comprobar que las mediciones se actualicen y se visualicen correctamente.
-
-El dashboard presenta los indicadores del nivel de agua, porcentaje, estado del contenedor e información histórica disponible.
-
-## 8. Orden general de ejecución
-
-Para que el sistema funcione correctamente, seguir este orden:
+Se debe realizar esto antes de correr el programa:
 
 1. **Supabase:** crear y verificar la tabla `mediciones_agua`.
 2. **API REST:** configurar las credenciales e iniciar el servidor Node.js.
@@ -131,7 +101,7 @@ Para que el sistema funcione correctamente, seguir este orden:
 
 ## 9. Verificación del funcionamiento
 
-Se considera que el sistema está funcionando correctamente cuando:
+El sistema se esta ejecutando de forma correcta si:
 
 - El ESP8266 establece conexión con la red Wi-Fi.
 - El sensor ultrasónico obtiene mediciones válidas.
@@ -142,7 +112,7 @@ Se considera que el sistema está funcionando correctamente cuando:
 
 ## 10. Consideraciones
 
-- El ESP8266 y el equipo que ejecuta la API deben estar conectados a una red que permita la comunicación entre ambos.
+- El microcontrolador y la computadora que ejecuta la API deben estar conectados a una red que permita la comunicación entre ambos.
 - Si cambia la dirección IP del equipo servidor, debe actualizarse en el código Arduino y en el dashboard.
 - Las credenciales y claves secretas deben mantenerse privadas y no publicarse en GitHub.
 - La altura y distancia de referencia del contenedor deben corresponder con la calibración física del prototipo.
